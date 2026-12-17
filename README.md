@@ -1,36 +1,50 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Algovita Digital — Booking System & WhatsApp Concierge
 
-## Getting Started
+A production-ready full-stack web application built with **Next.js (App Router)**, **TypeScript**, **Tailwind CSS**, and **MongoDB (Mongoose)**, deployable as a single project on **Vercel**.
 
-First, run the development server:
+Designed for salons, beauty parlors, and coaching/training institutes:
+- **Public Landing (`/`)**: Editorial service/course catalog with transparent pricing, operating hours, direct booking links, and a live client demo preset switcher (`Salon`, `Beauty Parlor`, `Institute`).
+- **Appointment & Batch Booking (`/book`)**: Guided single-column booking flow with `?phone=` pre-fill support from WhatsApp links, real-time slot availability checks, server-side double-booking prevention, and a WhatsApp confirmation receipt.
+- **Mobile-First Admin Console (`/admin`)**: Passcode-protected via HTTP-only HMAC-signed session cookies (`ADMIN_PASSCODE`). Manage bookings (`Confirm`, `Complete`, `Cancel`, direct `tel:` & `wa.me/` links), offerings/slots, WhatsApp keyword auto-reply rules, grounded Gemini AI fallback, and live message logs + simulator.
+- **WhatsApp Cloud API Webhook (`/api/webhook/whatsapp`)**: Meta webhook verification (`GET`), idempotent inbound logging (`whatsappMessageId`), keyword-rule matching, strictly grounded `@google/genai` AI fallback (`src/lib/aiReply.ts`), and safe fallback replies. Failed processing or live delivery returns a non-2xx response so Meta can retry; failed inbound messages remain retryable instead of being discarded as duplicates.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+---
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Local Setup
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. **Install dependencies**:
+   ```bash
+   npm install
+   ```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+2. **Configure environment variables**:
+   Copy `.env.example` to `.env.local` and fill in your credentials:
+   ```bash
+   cp .env.example .env.local
+   ```
+   Required variables:
+   - `MONGODB_URI`: MongoDB Atlas or local connection string. On first request, `ensureSeeded()` automatically seeds realistic sample data if the database is empty.
+   - `ADMIN_PASSCODE`: Passcode used to sign in to `/admin`.
+   - `SESSION_SECRET`: Optional separate HMAC secret for signing admin session cookies (defaults to `ADMIN_PASSCODE`).
+   - `NEXT_PUBLIC_BASE_URL`: Public URL of your app (e.g., `http://localhost:3000` locally, or `https://your-app.vercel.app` in production) used inside WhatsApp booking links.
 
-## Learn More
+   WhatsApp Cloud API credentials and Gemini API keys are not required. `/admin` opens a customer chat through `wa.me` for confirmation.
 
-To learn more about Next.js, take a look at the following resources:
+3. **Run the development server**:
+   ```bash
+   npm run dev
+   ```
+   Open `http://localhost:3000` for the showcase, `http://localhost:3000/book` for booking, and `http://localhost:3000/admin` for the admin panel.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+---
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Deploying to Vercel
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. Push this repository to GitHub/GitLab/Bitbucket and import it into **Vercel**.
+2. In **Project Settings → Environment Variables**, add:
+   - `MONGODB_URI`
+   - `ADMIN_PASSCODE`
+   - `SESSION_SECRET`
+   - `NEXT_PUBLIC_BASE_URL` (set to `https://your-project.vercel.app`)
+3. Deploy. No separate backend server is required.
+4. Sign in to `/admin` and use **Send WhatsApp Confirmation** to open the customer's chat with a prefilled `wa.me` link. No WhatsApp webhook or Cloud API configuration is used for bookings.
